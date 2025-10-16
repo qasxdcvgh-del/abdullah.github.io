@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعليمتك - بوابة العلم الذكية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <style>
+        :root {
+            --primary: #3A86FF;
+            --accent: #E8F4FF;
+            --bg: #FFFFFF;
+            --muted: #F5F7FA;
+            --glass: rgba(255, 255, 255, 0.8);
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(58, 134, 255, 0.2);
+        }
+        .correct-answer {
+            animation: correctPulse 0.5s;
+        }
+        .wrong-answer {
+            animation: wrongShake 0.4s;
+        }
+        @keyframes correctPulse {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-overlay {
+            backdrop-filter: blur(6px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-4 px-6 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">ت</div>
+                <h1 class="text-xl font-bold text-blue-600">مشروع مادة الحاسب الآلي</h1>
+            </div>
+            <nav class="hidden md:flex space-x-6 space-x-reverse">
+                <a href="#" class="text-blue-600 font-medium hover:text-blue-800 transition">الرئيسية</a>
+                <a href="#materials" class="text-gray-600 font-medium hover:text-blue-600 transition">المواد</a>
+                <a href="#quiz" class="text-gray-600 font-medium hover:text-blue-600 transition">الأسئلة</a>
+                <a href="#" class="text-gray-600 font-medium hover:text-blue-600 transition">عرض سريع</a>
+            </nav>
+            <button class="md:hidden text-blue-600">
+                <i data-feather="menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Left Column - Materials -->
+            <div id="materials" class="lg:w-1/2" style="min-height: 500px;">
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                    <h2 class="text-2xl font-bold text-blue-600 mb-6 flex items-center">
+                        <i data-feather="book-open" class="ml-2"></i>
+                        المواد الدراسية
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Course Card 1 -->
+                        <div class="bg-blue-50 rounded-lg p-4 card-hover cursor-pointer" onclick="openMaterialModal(1)">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <i data-feather="cpu" class="text-blue-600"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-bold text-blue-700">نظم التشغيل</h3>
+                                    <p class="text-sm text-gray-600">4 فيديوهات - 6 ملفات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Course Card 2 -->
+                        <div class="bg-blue-50 rounded-lg p-4 card-hover cursor-pointer" onclick="openMaterialModal(2)">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <i data-feather="globe" class="text-blue-600"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-bold text-blue-700">شبكات الحاسوب</h3>
+                                    <p class="text-sm text-gray-600">3 فيديوهات - 5 ملفات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Course Card 3 -->
+                        <div class="bg-blue-50 rounded-lg p-4 card-hover cursor-pointer" onclick="openMaterialModal(3)">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <i data-feather="code" class="text-blue-600"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-bold text-blue-700">برمجة متقدمة</h3>
+                                    <p class="text-sm text-gray-600">5 فيديوهات - 8 ملفات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Course Card 4 -->
+                        <div class="bg-blue-50 rounded-lg p-4 card-hover cursor-pointer" onclick="openMaterialModal(4)">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <i data-feather="database" class="text-blue-600"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-bold text-blue-700">قواعد البيانات</h3>
+                                    <p class="text-sm text-gray-600">4 فيديوهات - 7 ملفات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Course Card 5 -->
+                        <div class="bg-blue-50 rounded-lg p-4 card-hover cursor-pointer" onclick="openMaterialModal(5)">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <i data-feather="layers" class="text-blue-600"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-bold text-blue-700">هندسة البرمجيات</h3>
+                                    <p class="text-sm text-gray-600">3 فيديوهات - 6 ملفات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Course Card 6 -->
+                        <div class="bg-blue-50 rounded-lg p-4 card-hover cursor-pointer" onclick="openMaterialModal(6)">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-3 rounded-lg">
+                                    <i data-feather="user" class="text-blue-600"></i>
+                                </div>
+                                <div class="mr-3">
+                                    <h3 class="font-bold text-blue-700">واجهات المستخدم</h3>
+                                    <p class="text-sm text-gray-600">4 فيديوهات - 5 ملفات</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Quiz Game -->
+            <div id="quiz" class="lg:w-1/2" style="min-height: 500px;">
+                <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 h-full">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-blue-600 flex items-center">
+                            <i data-feather="help-circle" class="ml-2"></i>
+                            لعبة الأسئلة
+                        </h2>
+                        <div class="bg-blue-100 text-blue-700 px-4 py-2 rounded-full font-bold" id="score-display">النقاط: 0</div>
+                    </div>
+                    
+                    <div id="quiz-container">
+                        <div id="quiz-start" class="text-center py-8">
+                            <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i data-feather="play" class="text-blue-600 w-12 h-12"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-blue-700 mb-4">اختبر معلوماتك في الحاسب الآلي</h3>
+                            <p class="text-gray-600 mb-6">اجب على الأسئلة بشكل صحيح لتحصل على أعلى النقاط!</p>
+                            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105">
+                                ابدأ اللعب
+                            </button>
+                        </div>
+                        
+                        <div id="quiz-game" class="hidden">
+                            <div class="mb-6">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm font-medium text-blue-600">التقدم</span>
+                                    <span class="text-sm font-medium text-blue-600" id="question-counter">1/10</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 10%"></div>
+                                </div>
+                            </div>
+                            
+                            <h3 id="question-text" class="text-xl font-bold text-gray-800 mb-6"></h3>
+                            
+                            <div id="options-container" class="grid grid-cols-1 gap-3 mb-8">
+                                <!-- Options will be inserted here by JavaScript -->
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <div id="timer" class="text-gray-500 flex items-center">
+                                    <i data-feather="clock" class="ml-1"></i>
+                                    <span>30</span>
+                                </div>
+                                <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-full hidden">
+                                    التالي
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="quiz-end" class="hidden text-center py-8">
+                            <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i data-feather="award" class="text-green-600 w-12 h-12"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-blue-700 mb-4">انتهت الجولة!</h3>
+                            <p class="text-gray-600 mb-2">نقاطك في هذه الجولة: <span id="final-score" class="font-bold text-blue-600">0</span></p>
+                            <p class="text-gray-600 mb-6">أفضل نتيجة لك: <span id="high-score" class="font-bold text-green-600">0</span></p>
+                            
+                            <div class="flex justify-center space-x-4 space-x-reverse">
+                                <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-full">
+                                    لعب مرة أخرى
+                                </button>
+                                <button onclick="shareResult()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-6 rounded-full flex items-center">
+                                    <i data-feather="share-2" class="ml-1"></i>
+                                    مشاركة النتيجة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Materials Modal -->
+    <div id="material-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-black bg-opacity-50"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden transform transition-all">
+                <div class="flex justify-between items-center border-b p-4">
+                    <h3 class="text-xl font-bold text-blue-600" id="modal-course-title">نظم التشغيل</h3>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                        <i data-feather="x"></i>
+                    </button>
+                </div>
+                <div class="p-4 overflow-y-auto" style="max-height: calc(90vh - 120px);">
+                    <div class="border-b border-gray-200">
+                        <nav class="flex space-x-8 space-x-reverse">
+                            <button onclick="switchTab('videos')" class="py-4 px-1 border-b-2 border-blue-500 font-medium text-blue-600">الفيديوهات</button>
+                            <button onclick="switchTab('files')" class="py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700">الملفات</button>
+                        </nav>
+                    </div>
+                    
+                    <div id="videos-tab" class="py-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Video 1 -->
+                            <div class="border rounded-lg overflow-hidden">
+                                <div class="relative pb-[56.25%] bg-gray-100 cursor-pointer" onclick="openVideoModal('https://www.youtube.com/embed/dQw4w9WgXcQ')">
+                                    <img src="http://static.photos/technology/320x240/1" alt="فيديو تعليمي" class="absolute h-full w-full object-cover">
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <div class="w-16 h-16 bg-white bg-opacity-80 rounded-full flex items-center justify-center">
+                                            <i data-feather="play" class="text-blue-600"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-bold text-gray-800 mb-2">مقدمة في نظم التشغيل</h4>
+                                    <p class="text-sm text-gray-600">تعرف على المفاهيم الأساسية لنظم التشغيل</p>
+                                </div>
+                            </div>
+                            <!-- Video 2 -->
+                            <div class="border rounded-lg overflow-hidden">
+                                <div class="relative pb-[56.25%] bg-gray-100 cursor-pointer" onclick="openVideoModal('https://www.youtube.com/embed/dQw4w9WgXcQ')">
+                                    <img src="http://static.photos/technology/320x240/2" alt="فيديو تعليمي" class="absolute h-full w-full object-cover">
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <div class="w-16 h-16 bg-white bg-opacity-80 rounded-full flex items-center justify-center">
+                                            <i data-feather="play" class="text-blue-600"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-bold text-gray-800 mb-2">إدارة الذاكرة</h4>
+                                    <p class="text-sm text-gray-600">كيف تدير أنظمة التشغيل الذاكرة</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="files-tab" class="py-4 hidden">
+                        <div class="space-y-4">
+                            <!-- File 1 -->
+                            <div class="flex items-start p-3 border rounded-lg hover:bg-gray-50">
+                                <div class="bg-blue-100 p-3 rounded-lg mr-3">
+                                    <i data-feather="file-text" class="text-blue-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-800 mb-1">ملخص نظم التشغيل</h4>
+                                    <p class="text-sm text-gray-600 mb-2">ملخص شامل لجميع محاور المادة</p>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <span>PDF</span>
+                                        <span class="mx-2">•</span>
+                                        <span>2.4 MB</span>
+                                    </div>
+                                </div>
+                                <a href="#" class="text-blue-600 hover:text-blue-800" download>
+                                    <i data-feather="download"></i>
+                                </a>
+                            </div>
+                            <!-- File 2 -->
+                            <div class="flex items-start p-3 border rounded-lg hover:bg-gray-50">
+                                <div class="bg-blue-100 p-3 rounded-lg mr-3">
+                                    <i data-feather="file-text" class="text-blue-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-800 mb-1">شرائح المحاضرة الأولى</h4>
+                                    <p class="text-sm text-gray-600 mb-2">شرائح العرض التقديمي للمحاضرة الأولى</p>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <span>PPTX</span>
+                                        <span class="mx-2">•</span>
+                                        <span>5.1 MB</span>
+                                    </div>
+                                </div>
+                                <a href="#" class="text-blue-600 hover:text-blue-800" download>
+                                    <i data-feather="download"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="video-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-black bg-opacity-75"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="w-full max-w-4xl">
+                <div class="relative pb-[56.25%]">
+                    <iframe id="video-iframe" class="absolute top-0 left-0 w-full h-full rounded-lg" frameborder="0" allowfullscreen></iframe>
+                    <button onclick="closeVideoModal()" class="absolute -top-12 right-0 text-white hover:text-gray-300">
+                        <i data-feather="x" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-40 hidden"></canvas>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center text-gray-600">
+            <p>© 2023 مشروع مادة الحاسب الآلي - كلية الحاسبات والمعلومات</p>
+            <p class="mt-2">للاستفسارات: <a href="mailto:info@example.edu" class="text-blue-600 hover:underline">info@example.edu</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+        
+        // Quiz Data
+        const quizQuestions = [
+            {
+                question: "كيف نكتب علامة & في الكيبورد؟",
+                options: ["Shift + 6", "Shift + 7", "Shift + 8", "Shift + 9"],
+                correctAnswer: 1
+            },
+            {
+                question: "كيف نكتب علامة = في الكيبورد؟",
+                options: ["بدون ضغط أي زر تعديل", "Alt + =", "Shift + -", "Ctrl + ="],
+                correctAnswer: 0
+            },
+            {
+                question: "كيف نكتب علامة < في الكيبورد؟",
+                options: ["Shift + ,", "Shift + .", "Shift + /", "Shift + ;"],
+                correctAnswer: 0
+            },
+            {
+                question: "الفرق بين Del و Backspace؟",
+                options: [
+                    "Del يحذف الحرف قبل المؤشر وBackspace بعده",
+                    "Del يحذف الحرف بعد المؤشر وBackspace قبله",
+                    "كلاهما يحذفان نفس الشيء",
+                    "Del لحذف الملفات وBackspace للنصوص"
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "ماذا يفعل زر F5 في معظم المتصفحات؟",
+                options: [
+                    "إعادة تحميل الصفحة",
+                    "فتح نافذة جديدة",
+                    "حفظ الصفحة",
+                    "تكبير الصفحة"
+                ],
+                correctAnswer: 0
+            }
+        ];
+
+        // Quiz Variables
+        let currentQuestion = 0;
+        let score = 0;
+        let highScore = localStorage.getItem('highScore') || 0;
+        let timerInterval;
+        let timeLeft = 30;
+
+        // DOM Elements
+        const quizStart = document.getElementById('quiz-start');
+        const quizGame = document.getElementById('quiz-game');
+        const quizEnd = document.getElementById('quiz-end');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const finalScore = document.getElementById('final-score');
+        const highScoreDisplay = document.getElementById('high-score');
+        const nextButton = document.getElementById('next-btn');
+        const timerDisplay = document.getElementById('timer');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+
+        // Start Quiz Function
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            scoreDisplay.textContent = `النقاط: ${score}`;
+            quizStart.classList.add('hidden');
+            quizGame.classList.remove('hidden');
+            quizEnd.classList.add('hidden');
+            loadQuestion();
+            startTimer();
+        }
+
+        // Load Question Function
+        function loadQuestion() {
+            if (currentQuestion < quizQuestions.length) {
+                const question = quizQuestions[currentQuestion];
+                questionText.textContent = question.question;
+                optionsContainer.innerHTML = '';
+                
+                questionCounter.textContent = `${currentQuestion + 1}/${quizQuestions.length}`;
+                progressBar.style.width = `${((currentQuestion + 1) / quizQuestions.length) * 100}%`;
+                
+                question.options.forEach((option, index) => {
+                    const optionElement = document.createElement('button');
+                    optionElement.className = 'bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 px-4 rounded-lg text-right transition';
+                    optionElement.textContent = option;
+                    optionElement.onclick = () => checkAnswer(index);
+                    optionsContainer.appendChild(optionElement);
+                });
+                
+                nextButton.classList.add('hidden');
+                resetTimer();
+            } else {
+                endQuiz();
+            }
+        }
+
+        // Check Answer Function
+        function checkAnswer(selectedIndex) {
+            const question = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('#options-container button');
+            
+            // Disable all options
+            options.forEach(option => {
+                option.disabled = true;
+            });
+            
+            // Check if answer is correct
+            if (selectedIndex === question.correctAnswer) {
+                options[selectedIndex].classList.add('correct-answer');
+                options[selectedIndex].classList.add('bg-green-100', 'text-green-800');
+                score += 10;
+                scoreDisplay.textContent = `النقاط: ${score}`;
+                
+                // Check if new high score
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('highScore', highScore);
+                }
+                
+                // Show confetti for perfect score
+                if (score === 100) {
+                    showConfetti();
+                }
+            } else {
+                options[selectedIndex].classList.add('wrong-answer');
+                options[selectedIndex].classList.add('bg-red-100', 'text-red-800');
+                options[question.correctAnswer].classList.add('bg-green-100', 'text-green-800');
+            }
+            
+            // Show next button
+            nextButton.classList.remove('hidden');
+            clearInterval(timerInterval);
+        }
+
+        // Next Question Function
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        // End Quiz Function
+        function endQuiz() {
+            quizGame.classList.add('hidden');
+            quizEnd.classList.remove('hidden');
+            finalScore.textContent = score;
+            highScoreDisplay.textContent = highScore;
+            clearInterval(timerInterval);
+        }
+
+        // Timer Functions
+        function startTimer() {
+            resetTimer();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.querySelector('span').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    checkAnswer(-1); // No answer selected
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            timeLeft = 30;
+            timerDisplay.querySelector('span').textContent = timeLeft;
+        }
+
+        // Share Result Function
+        function shareResult() {
+            const shareText = `حصلت على ${score} نقطة في اختبار الحاسب الآلي! 🎉 جرب أنت أيضًا: ${window.location.href}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'نتيجة اختبار الحاسب الآلي',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(() => {
+                    // Fallback if share fails
+                    alert(shareText);
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                alert(shareText);
+            }
+        }
+
+        // Confetti Effect
+        function showConfetti() {
+            confettiCanvas.classList.remove('hidden');
+            
+            // Set canvas size
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            
+            const ctx = confettiCanvas.getContext('2d');
+            const particles = [];
+            const colors = ['#3A86FF', '#E8F4FF', '#FFBE0B', '#FB5607', '#8338EC'];
+            
+            // Create particles
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    size: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * Math.PI * 2,
+                    rotation: Math.random() * 0.2 - 0.1,
+                    rotationSpeed: Math.random() * 0.02 - 0.01
+                });
+            }
+            
+            // Animation loop
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                
+                let stillActive = false;
+                
+                particles.forEach(particle => {
+                    particle.y += particle.speed;
+                    particle.angle += particle.rotationSpeed;
+                    particle.x += Math.sin(particle.angle) * 1;
+                    
+                    ctx.save();
+                    ctx.translate(particle.x, particle.y);
+                    ctx.rotate(particle.angle);
+                    ctx.fillStyle = particle.color;
+                    ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size);
+                    ctx.restore();
+                    
+                    if (particle.y < confettiCanvas.height) {
+                        stillActive = true;
+                    }
+                });
+                
+                if (stillActive) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    confettiCanvas.classList.add('hidden');
+                }
+            }
+            
+            animateConfetti();
+        }
+
+        // Material Modal Functions
+        function openMaterialModal(courseId) {
+            const modal = document.getElementById('material-modal');
+            const courseTitle = document.getElementById('modal-course-title');
+            
+            // Set course title based on ID (in a real app, you'd fetch this data)
+            const courses = [
+                'نظم التشغيل',
+                'شبكات الحاسوب',
+                'برمجة متقدمة',
+                'قواعد البيانات',
+                'هندسة البرمجيات',
+                'واجهات المستخدم'
+            ];
+            
+            courseTitle.textContent = courses[courseId - 1];
+            modal.classList.remove('hidden');
+            switchTab('videos');
+        }
+
+        function closeModal() {
+            document.getElementById('material-modal').classList.add('hidden');
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('videos-tab').classList.add('hidden');
+            document.getElementById('files-tab').classList.add('hidden');
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+        }
+
+        // Video Modal Functions
+        function openVideoModal(videoUrl) {
+            const iframe = document.getElementById('video-iframe');
+            iframe.src = videoUrl;
+            document.getElementById('video-modal').classList.remove('hidden');
+        }
+
+        function closeVideoModal() {
+            const iframe = document.getElementById('video-iframe');
+            iframe.src = '';
+            document.getElementById('video-modal').classList.add('hidden');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const materialModal = document.getElementById('material-modal');
+            if (event.target === materialModal) {
+                closeModal();
+            }
+            
+            const videoModal = document.getElementById('video-modal');
+            if (event.target === videoModal) {
+                closeVideoModal();
+            }
+        }
+
+        // Initialize animations when elements come into view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.card-hover').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
